@@ -4,14 +4,14 @@
 -- =============================================
 
 -- 1. Create the Database
-IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryDB')
+IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryOOP_AssignmentDB')
 BEGIN
-    CREATE DATABASE InventoryDB;
-    PRINT 'Database InventoryDB created successfully.';
+    CREATE DATABASE InventoryOOP_AssignmentDB;
+    PRINT 'Database InventoryOOP_AssignmentDB created successfully.';
 END
 GO
 
-USE InventoryDB;
+USE InventoryOOP_AssignmentDB;
 GO
 
 -- 2. Create the Products Table
@@ -58,6 +58,32 @@ UPDATE Products SET Id = 'P03' WHERE Id = 'P201';
 UPDATE Products SET Id = 'P04' WHERE Id = 'P202';
 GO
 
--- 5. Verify data
+-- 5. Create the Users Table (Authentication with Salted SHA-256 Password Hashing)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = N'Users')
+BEGIN
+    CREATE TABLE Users (
+        Id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        Username NVARCHAR(50) NOT NULL UNIQUE,
+        FullName NVARCHAR(100) NOT NULL,
+        PasswordHash NVARCHAR(256) NOT NULL,
+        Role NVARCHAR(30) NOT NULL DEFAULT 'Staff',
+        CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT 'Table Users created successfully.';
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM Users)
+BEGIN
+    INSERT INTO Users (Username, FullName, PasswordHash, Role)
+    VALUES
+        ('ethila', 'Torsa Tabassum Ethila', 'a10nBQClblj1vDsdNqsd9Q==:iseOjY24eF4iE0FMs/nxA7fhl0JvlASQJBc3OQKLrZs=', 'Admin'),
+        ('staff', 'Ethila Staff', '3c2grs0ybhcn6phXoISezA==:3kZX61gds8mxsOv4mSHHUI3rGBqDyLdZNRxCl8L4aYs=', 'Staff');
+    PRINT 'Initial users seeded into Users table.';
+END
+GO
+
+-- 6. Verify data
 SELECT * FROM Products;
+SELECT Id, Username, FullName, PasswordHash, Role, CreatedAt FROM Users;
 GO

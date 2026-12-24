@@ -1,4 +1,4 @@
-namespace InventoryOOP
+ namespace InventoryOOP
 {
     partial class InventoryForm
     {
@@ -26,6 +26,8 @@ namespace InventoryOOP
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.Label lblSearch;
         private System.Windows.Forms.TextBox txtSearch;
+        private System.Windows.Forms.Label lblLoggedUser;
+        private System.Windows.Forms.Button btnLogout;
         private System.Windows.Forms.DataGridView dgvProducts;
         private System.Windows.Forms.Label lblTotal;
 
@@ -66,6 +68,8 @@ namespace InventoryOOP
             btnClear = new Button();
             lblSearch = new Label();
             txtSearch = new TextBox();
+            lblLoggedUser = new Label();
+            btnLogout = new Button();
             dgvProducts = new DataGridView();
             lblTotal = new Label();
             ((System.ComponentModel.ISupportInitialize)productBindingSource).BeginInit();
@@ -315,9 +319,38 @@ namespace InventoryOOP
             txtSearch.Location = new Point(408, 14);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderText = "Search by ID or Name...";
-            txtSearch.Size = new Size(606, 24);
+            txtSearch.Size = new Size(340, 24);
             txtSearch.TabIndex = 2;
             txtSearch.TextChanged += txtSearch_TextChanged;
+            // 
+            // lblLoggedUser
+            // 
+            lblLoggedUser.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblLoggedUser.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblLoggedUser.ForeColor = Color.FromArgb(24, 49, 83);
+            lblLoggedUser.Location = new Point(756, 16);
+            lblLoggedUser.Name = "lblLoggedUser";
+            lblLoggedUser.Size = new Size(166, 20);
+            lblLoggedUser.TabIndex = 5;
+            lblLoggedUser.Text = "ethila (Admin)";
+            lblLoggedUser.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // btnLogout
+            // 
+            btnLogout.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnLogout.BackColor = Color.FromArgb(192, 57, 43);
+            btnLogout.Cursor = Cursors.Hand;
+            btnLogout.FlatAppearance.BorderSize = 0;
+            btnLogout.FlatStyle = FlatStyle.Flat;
+            btnLogout.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnLogout.ForeColor = Color.White;
+            btnLogout.Location = new Point(930, 12);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(84, 28);
+            btnLogout.TabIndex = 6;
+            btnLogout.Text = "Logout";
+            btnLogout.UseVisualStyleBackColor = false;
+            btnLogout.Click += btnLogout_Click;
             // 
             // dgvProducts
             // 
@@ -374,6 +407,8 @@ namespace InventoryOOP
             ClientSize = new Size(1029, 514);
             Controls.Add(lblTotal);
             Controls.Add(dgvProducts);
+            Controls.Add(btnLogout);
+            Controls.Add(lblLoggedUser);
             Controls.Add(txtSearch);
             Controls.Add(lblSearch);
             Controls.Add(grpProduct);
@@ -381,7 +416,7 @@ namespace InventoryOOP
             MinimumSize = new Size(950, 510);
             Name = "InventoryForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Inventory Manager";
+            Text = "Inventory Management";
             Load += InventoryForm_Load;
             ((System.ComponentModel.ISupportInitialize)productBindingSource).EndInit();
             grpProduct.ResumeLayout(false);

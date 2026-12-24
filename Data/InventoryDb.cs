@@ -44,7 +44,7 @@ namespace InventoryOOP
 
             foreach (var s in commonServers)
             {
-                string connStr = $"Server={s};Database=InventoryDB;Integrated Security=True;TrustServerCertificate=True;Connection Timeout=3;";
+                string connStr = $"Server={s};Database=InventoryOOP_AssignmentDB;Integrated Security=True;TrustServerCertificate=True;Connection Timeout=3;";
                 if (!candidates.Contains(connStr))
                 {
                     candidates.Add(connStr);
@@ -65,7 +65,7 @@ namespace InventoryOOP
 
                         EnsureTableAndSeed(conn);
 
-                        message = $"Connected to SQL Server: {ActiveServerName} (Database: InventoryDB)";
+                        message = $"Connected to SQL Server: {ActiveServerName} (Database: InventoryOOP_AssignmentDB)";
                         return true;
                     }
                 }
@@ -73,8 +73,8 @@ namespace InventoryOOP
                 {
                     lastError = sex.Message;
 
-                    // If error is 4060: Cannot open database "InventoryDB".
-                    // The server is alive, but InventoryDB is not yet created. Let's create it via master!
+                    // If error is 4060: Cannot open database "InventoryOOP_AssignmentDB".
+                    // The server is alive, but InventoryOOP_AssignmentDB is not yet created. Let's create it via master!
                     if (sex.Number == 4060)
                     {
                         try
@@ -88,13 +88,13 @@ namespace InventoryOOP
                             using (var masterConn = new SqlConnection(builder.ConnectionString))
                             {
                                 masterConn.Open();
-                                using (var cmd = new SqlCommand("IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryDB') CREATE DATABASE InventoryDB;", masterConn))
+                                using (var cmd = new SqlCommand("IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryOOP_AssignmentDB') CREATE DATABASE InventoryOOP_AssignmentDB;", masterConn))
                                 {
                                     cmd.ExecuteNonQuery();
                                 }
                             }
 
-                            // Now reconnect to the newly created InventoryDB
+                            // Now reconnect to the newly created InventoryOOP_AssignmentDB
                             using (var conn = new SqlConnection(candidate))
                             {
                                 conn.Open();
@@ -103,7 +103,7 @@ namespace InventoryOOP
 
                                 EnsureTableAndSeed(conn);
 
-                                message = $"Connected to SQL Server: {ActiveServerName} (Database: InventoryDB created automatically)";
+                                message = $"Connected to SQL Server: {ActiveServerName} (Database: InventoryOOP_AssignmentDB created automatically)";
                                 return true;
                             }
                         }
@@ -142,6 +142,34 @@ namespace InventoryOOP
             using (var cmd = new SqlCommand(createTableSql, conn))
             {
                 cmd.ExecuteNonQuery();
+            }
+
+            string createUsersTableSql = @"
+                IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Users')
+                BEGIN
+                    CREATE TABLE Users (
+                        Id INT IDENTITY(1,1) PRIMARY KEY,
+                        Username NVARCHAR(50) NOT NULL UNIQUE,
+                        FullName NVARCHAR(100) NOT NULL,
+                        PasswordHash NVARCHAR(256) NOT NULL,
+                        Role NVARCHAR(30) NOT NULL DEFAULT 'Staff',
+                        CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+                    );
+                END";
+
+            using (var cmd = new SqlCommand(createUsersTableSql, conn))
+            {
+                cmd.ExecuteNonQuery();
+            }
+
+            string checkUsersSql = "SELECT COUNT(1) FROM Users";
+            using (var cmd = new SqlCommand(checkUsersSql, conn))
+            {
+                int userCount = (int)cmd.ExecuteScalar();
+                if (userCount == 0)
+                {
+                    SeedInitialUsers(conn);
+                }
             }
 
             // Ensure StockStatus column exists if table was created previously without it
@@ -217,6 +245,131 @@ namespace InventoryOOP
                     cmd.ExecuteNonQuery();
                 }
             }
+        }
+
+        private void SeedInitialUsers(SqlConnection conn)
+        {
+            var defaultUsers = new (string Username, string FullName, string Password, string Role)[]
+            {
+                ("ethila", "Torsa Tabassum Ethila", "Ethila@123", "Admin"),
+                ("staff", "Ethila Staff", "Staff@123", "Staff")
+            };
+
+            foreach (var u in defaultUsers)
+            {
+                string insertUserSql = @"
+                    INSERT INTO Users (Username, FullName, PasswordHash, Role)
+                    VALUES (@Username, @FullName, @PasswordHash, @Role)";
+
+                using (var cmd = new SqlCommand(insertUserSql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Username", u.Username);
+                    cmd.Parameters.AddWithValue("@FullName", u.FullName);
+                    cmd.Parameters.AddWithValue("@PasswordHash", PasswordHasher.HashPassword(u.Password));
+                    cmd.Parameters.AddWithValue("@Role", u.Role);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public bool UserExists(string username)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                string sql = "SELECT COUNT(1) FROM Users WHERE LOWER(Username) = LOWER(@Username)";
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Username", username.Trim());
+                    return ((int)cmd.ExecuteScalar()) > 0;
+                }
+            }
+        }
+
+        public User RegisterUser(string username, string fullName, string password, string role = "Staff")
+        {
+            var newUser = new User
+            {
+                Username = username,
+                FullName = fullName,
+                Role = string.IsNullOrWhiteSpace(role) ? "Staff" : role.Trim(),
+                PasswordHash = PasswordHasher.HashPassword(password),
+                CreatedAt = DateTime.Now
+            };
+
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+
+                if (UserExists(newUser.Username))
+                    throw new InvalidOperationException($"Username '{newUser.Username}' is already taken.");
+
+                string sql = @"
+                    INSERT INTO Users (Username, FullName, PasswordHash, Role)
+                    OUTPUT INSERTED.Id, INSERTED.CreatedAt
+                    VALUES (@Username, @FullName, @PasswordHash, @Role)";
+
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Username", newUser.Username);
+                    cmd.Parameters.AddWithValue("@FullName", newUser.FullName);
+                    cmd.Parameters.AddWithValue("@PasswordHash", newUser.PasswordHash);
+                    cmd.Parameters.AddWithValue("@Role", newUser.Role);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            newUser.Id = Convert.ToInt32(reader["Id"]);
+                            newUser.CreatedAt = Convert.ToDateTime(reader["CreatedAt"]);
+                        }
+                    }
+                }
+            }
+
+            return newUser;
+        }
+
+        public User AuthenticateUser(string username, string password)
+        {
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
+                return null;
+
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                string sql = @"
+                    SELECT Id, Username, FullName, PasswordHash, Role, CreatedAt
+                    FROM Users
+                    WHERE LOWER(Username) = LOWER(@Username)";
+
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Username", username.Trim());
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            string storedHash = reader["PasswordHash"].ToString();
+                            if (PasswordHasher.VerifyPassword(password, storedHash))
+                            {
+                                return new User
+                                {
+                                    Id = Convert.ToInt32(reader["Id"]),
+                                    Username = reader["Username"].ToString(),
+                                    FullName = reader["FullName"].ToString(),
+                                    PasswordHash = storedHash,
+                                    Role = reader["Role"].ToString(),
+                                    CreatedAt = Convert.ToDateTime(reader["CreatedAt"])
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+
+            return null;
         }
 
         public List<Product> GetAll()

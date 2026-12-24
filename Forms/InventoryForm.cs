@@ -10,11 +10,14 @@ namespace InventoryOOP
     {
         private readonly Inventory inventory = new Inventory();
         private readonly InventoryDb db = new InventoryDb();
+        private readonly User currentUser;
         private bool isDbConnected = false;
+        public bool IsLogoutRequested { get; private set; } = false;
         public static bool IsCaptureMode = false;
 
-        public InventoryForm()
+        public InventoryForm(User user = null)
         {
+            currentUser = user;
             InitializeComponent();
         }
 
@@ -29,9 +32,13 @@ namespace InventoryOOP
             // Attempt to connect to SQL Server database and initialize table if needed
             isDbConnected = db.EnsureDatabaseAndTable(out string dbMessage);
 
+            this.Text = "Inventory Management";
+            lblLoggedUser.Text = currentUser != null
+                ? $"{currentUser.Username} ({currentUser.Role})"
+                : "Guest";
+
             if (isDbConnected)
             {
-                this.Text = $"Inventory Manager [SQL Connected: {db.ActiveServerName} -> InventoryDB]";
 
                 // Load existing products from SQL database
                 try
@@ -53,8 +60,6 @@ namespace InventoryOOP
             }
             else
             {
-                this.Text = "Inventory Manager [SQL Offline: In-Memory Mode]";
-
                 // Starting demo data as specified in Lab 06 Section 6.3
                 inventory.Add(new GeneralProduct("P01", "Rice 5kg", 450, 30, "In Stock"));
                 inventory.Add(new GeneralProduct("P02", "Soybean Oil 2L", 380, 18, "In Stock"));
@@ -373,6 +378,70 @@ namespace InventoryOOP
             }
         }
 
+        public void CaptureDeleteConfirmation(string filePath, int rowIndex)
+        {
+            SelectRow(rowIndex);
+            string id = txtId.Text;
+            string name = txtName.Text;
+
+            using (var dlg = new Form())
+            {
+                dlg.Text = "Confirm Delete";
+                dlg.Size = new Size(370, 165);
+                dlg.StartPosition = FormStartPosition.Manual;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.BackColor = Color.White;
+                dlg.Font = new Font("Segoe UI", 9.5F);
+
+                var lblMsg = new Label
+                {
+                    Text = $"Are you sure you want to delete product '{id}' ({name})?\nThis action will remove the record from SQL Server.",
+                    Location = new Point(20, 20),
+                    Size = new Size(320, 48)
+                };
+                var btnYes = new Button
+                {
+                    Text = "Yes, Delete",
+                    Location = new Point(140, 82),
+                    Size = new Size(95, 30),
+                    BackColor = Color.FromArgb(185, 28, 28),
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat
+                };
+                btnYes.FlatAppearance.BorderSize = 0;
+                var btnNo = new Button
+                {
+                    Text = "Cancel",
+                    Location = new Point(245, 82),
+                    Size = new Size(95, 30),
+                    BackColor = Color.FromArgb(236, 240, 245),
+                    FlatStyle = FlatStyle.Flat
+                };
+                dlg.Controls.AddRange(new Control[] { lblMsg, btnYes, btnNo });
+                dlg.Show(this);
+                dlg.Location = new Point(this.Left + (this.Width - dlg.Width) / 2, this.Top + (this.Height - dlg.Height) / 2);
+                Application.DoEvents();
+
+                using (var bmp = new Bitmap(this.Width, this.Height))
+                {
+                    this.DrawToBitmap(bmp, new Rectangle(0, 0, this.Width, this.Height));
+                    using (var dlgBmp = new Bitmap(dlg.Width, dlg.Height))
+                    using (var g = Graphics.FromImage(bmp))
+                    {
+                        dlg.DrawToBitmap(dlgBmp, new Rectangle(0, 0, dlg.Width, dlg.Height));
+                        int x = (this.Width - dlg.Width) / 2;
+                        int y = (this.Height - dlg.Height) / 2;
+                        g.FillRectangle(new SolidBrush(Color.FromArgb(90, 0, 0, 0)), 0, 0, this.Width, this.Height);
+                        g.DrawImage(dlgBmp, x, y);
+                    }
+                    bmp.Save(filePath, System.Drawing.Imaging.ImageFormat.Png);
+                }
+                dlg.Close();
+            }
+        }
+
         public void SetSearch(string query)
         {
             txtSearch.Text = query;
@@ -398,6 +467,12 @@ namespace InventoryOOP
             cmbStockStatus.SelectedItem = status;
             dgvProducts.ClearSelection();
             Application.DoEvents();
+        }
+
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            IsLogoutRequested = true;
+            this.Close();
         }
 
         private void ClearForm()

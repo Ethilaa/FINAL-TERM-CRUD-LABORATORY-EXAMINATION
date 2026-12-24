@@ -5,14 +5,14 @@
 -- ============================================================================
 
 -- 1. Database Creation
-IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryDB')
+IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryOOP_AssignmentDB')
 BEGIN
-    CREATE DATABASE InventoryDB;
-    PRINT 'Database [InventoryDB] created successfully.';
+    CREATE DATABASE InventoryOOP_AssignmentDB;
+    PRINT 'Database [InventoryOOP_AssignmentDB] created successfully.';
 END
 GO
 
-USE InventoryDB;
+USE InventoryOOP_AssignmentDB;
 GO
 
 -- 2. Products Table Definition
@@ -64,7 +64,35 @@ UPDATE Products SET Id = 'P03' WHERE Id = 'P201';
 UPDATE Products SET Id = 'P04' WHERE Id = 'P202';
 GO
 
--- 6. Schema Verification Query
+-- 6. Users Table Definition (Authentication with Salted SHA-256 Password Hashing)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = N'Users')
+BEGIN
+    CREATE TABLE Users (
+        Id           INT IDENTITY(1,1) NOT NULL,
+        Username     NVARCHAR(50)      NOT NULL,
+        FullName     NVARCHAR(100)     NOT NULL,
+        PasswordHash NVARCHAR(256)     NOT NULL,
+        Role         NVARCHAR(30)      NOT NULL CONSTRAINT DF_Users_Role DEFAULT ('Staff'),
+        CreatedAt    DATETIME          NOT NULL CONSTRAINT DF_Users_CreatedAt DEFAULT (GETDATE()),
+
+        CONSTRAINT PK_Users_Id PRIMARY KEY CLUSTERED (Id),
+        CONSTRAINT UQ_Users_Username UNIQUE (Username)
+    );
+    PRINT 'Table [Users] created successfully.';
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM Users)
+BEGIN
+    INSERT INTO Users (Username, FullName, PasswordHash, Role)
+    VALUES
+        ('ethila', 'Torsa Tabassum Ethila', 'a10nBQClblj1vDsdNqsd9Q==:iseOjY24eF4iE0FMs/nxA7fhl0JvlASQJBc3OQKLrZs=', 'Admin'),
+        ('staff', 'Ethila Staff', '3c2grs0ybhcn6phXoISezA==:3kZX61gds8mxsOv4mSHHUI3rGBqDyLdZNRxCl8L4aYs=', 'Staff');
+    PRINT 'Initial users seeded into [Users] table.';
+END
+GO
+
+-- 7. Schema Verification Queries
 SELECT 
     Id, 
     Name, 
@@ -74,4 +102,13 @@ SELECT
     ExpiryDate, 
     StockStatus
 FROM Products;
+
+SELECT
+    Id,
+    Username,
+    FullName,
+    PasswordHash,
+    Role,
+    CreatedAt
+FROM Users;
 GO
