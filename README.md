@@ -10,10 +10,7 @@ A desktop **Inventory Management System** built with **C# Windows Forms (.NET 8.
 
 - **Database:** `InventoryOOP_AssignmentDB` (separate from the original `InventoryDB` so existing data is untouched).
 - **Password Hashing:** 16-byte cryptographic random salt (`RandomNumberGenerator`) + `SHA256`, stored as `Base64(salt):Base64(hash)` and verified in constant time (`CryptographicOperations.FixedTimeEquals`).
-- **Default Accounts:**
-  - **Admin:** `ethila` / `Ethila@123` (`Torsa Tabassum Ethila`)
-  - **Staff:** `staff` / `Staff@123` (`Ethila Staff`)
-- New accounts can also be registered via **Create Account** on the Sign-In form.
+- New accounts can be registered via **Create Account** on the Sign-In form.
 
 ---
 
