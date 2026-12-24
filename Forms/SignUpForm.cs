@@ -5,26 +5,10 @@ using System.Windows.Forms;
 
 namespace InventoryOOP
 {
-    public class SignUpForm : Form
+    public partial class SignUpForm : Form
     {
         private readonly InventoryDb db;
         private readonly List<User> offlineUsers;
-
-        private Label lblTitle;
-        private Label lblSubtitle;
-        private Label lblFullName;
-        private TextBox txtFullName;
-        private Label lblUsername;
-        private TextBox txtUsername;
-        private Label lblRole;
-        private ComboBox cmbRole;
-        private Label lblPassword;
-        private TextBox txtPassword;
-        private Label lblConfirm;
-        private TextBox txtConfirm;
-        private CheckBox chkShowPassword;
-        private Button btnRegister;
-        private Button btnCancel;
 
         public User CreatedUser { get; private set; }
 
@@ -33,125 +17,23 @@ namespace InventoryOOP
             db = connectedDb;
             offlineUsers = fallbackUsers ?? new List<User>();
             InitializeComponent();
+            if (cmbRole.Items.Count > 0)
+            {
+                cmbRole.SelectedIndex = 0;
+            }
         }
 
-        private void InitializeComponent()
+        private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
         {
-            this.Text = "Inventory Manager — Sign Up";
-            this.Size = new Size(460, 480);
-            this.StartPosition = FormStartPosition.CenterParent;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
-            this.MaximizeBox = false;
-            this.BackColor = Color.FromArgb(245, 247, 250);
-            this.Font = new Font("Segoe UI", 9.5F);
+            bool show = chkShowPassword.Checked;
+            txtPassword.UseSystemPasswordChar = !show;
+            txtConfirm.UseSystemPasswordChar = !show;
+        }
 
-            var card = new Panel
-            {
-                Location = new Point(24, 18),
-                Size = new Size(396, 404),
-                BackColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle
-            };
-
-            lblTitle = new Label
-            {
-                Text = "Create Account",
-                Font = new Font("Segoe UI", 16F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(24, 49, 83),
-                Location = new Point(24, 14),
-                AutoSize = true
-            };
-
-            lblSubtitle = new Label
-            {
-                Text = "Register a new user (salted SHA-256 password hash)",
-                Font = new Font("Segoe UI", 8.8F),
-                ForeColor = Color.DimGray,
-                Location = new Point(26, 46),
-                AutoSize = true
-            };
-
-            lblFullName = new Label { Text = "Full Name", Font = new Font("Segoe UI", 9.2F, FontStyle.Bold), Location = new Point(26, 78), AutoSize = true };
-            txtFullName = new TextBox { Location = new Point(26, 98), Size = new Size(342, 25) };
-
-            lblUsername = new Label { Text = "Username", Font = new Font("Segoe UI", 9.2F, FontStyle.Bold), Location = new Point(26, 130), AutoSize = true };
-            txtUsername = new TextBox { Location = new Point(26, 150), Size = new Size(210, 25) };
-
-            lblRole = new Label { Text = "Role", Font = new Font("Segoe UI", 9.2F, FontStyle.Bold), Location = new Point(248, 130), AutoSize = true };
-            cmbRole = new ComboBox
-            {
-                Location = new Point(248, 150),
-                Size = new Size(120, 25),
-                DropDownStyle = ComboBoxStyle.DropDownList
-            };
-            cmbRole.Items.AddRange(new object[] { "Staff", "Manager", "Admin" });
-            cmbRole.SelectedIndex = 0;
-
-            lblPassword = new Label { Text = "Password (min 6 chars)", Font = new Font("Segoe UI", 9.2F, FontStyle.Bold), Location = new Point(26, 184), AutoSize = true };
-            txtPassword = new TextBox { Location = new Point(26, 204), Size = new Size(342, 25), UseSystemPasswordChar = true };
-
-            lblConfirm = new Label { Text = "Confirm Password", Font = new Font("Segoe UI", 9.2F, FontStyle.Bold), Location = new Point(26, 238), AutoSize = true };
-            txtConfirm = new TextBox { Location = new Point(26, 258), Size = new Size(342, 25), UseSystemPasswordChar = true };
-
-            chkShowPassword = new CheckBox
-            {
-                Text = "Show passwords",
-                Location = new Point(26, 292),
-                AutoSize = true,
-                ForeColor = Color.FromArgb(64, 64, 64)
-            };
-            chkShowPassword.CheckedChanged += (s, e) =>
-            {
-                bool show = chkShowPassword.Checked;
-                txtPassword.UseSystemPasswordChar = !show;
-                txtConfirm.UseSystemPasswordChar = !show;
-            };
-
-            btnRegister = new Button
-            {
-                Text = "Sign Up",
-                Location = new Point(26, 332),
-                Size = new Size(164, 34),
-                BackColor = Color.FromArgb(22, 128, 61),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            btnRegister.FlatAppearance.BorderSize = 0;
-            btnRegister.Click += BtnRegister_Click;
-
-            btnCancel = new Button
-            {
-                Text = "Back to Sign In",
-                Location = new Point(204, 332),
-                Size = new Size(164, 34),
-                BackColor = Color.FromArgb(236, 240, 245),
-                ForeColor = Color.FromArgb(24, 49, 83),
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            btnCancel.FlatAppearance.BorderColor = Color.FromArgb(200, 210, 220);
-            btnCancel.Click += (s, e) =>
-            {
-                this.DialogResult = DialogResult.Cancel;
-                this.Close();
-            };
-
-            card.Controls.AddRange(new Control[]
-            {
-                lblTitle, lblSubtitle,
-                lblFullName, txtFullName,
-                lblUsername, txtUsername,
-                lblRole, cmbRole,
-                lblPassword, txtPassword,
-                lblConfirm, txtConfirm,
-                chkShowPassword, btnRegister, btnCancel
-            });
-
-            this.Controls.Add(card);
-            this.AcceptButton = btnRegister;
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
         }
 
         private void BtnRegister_Click(object sender, EventArgs e)

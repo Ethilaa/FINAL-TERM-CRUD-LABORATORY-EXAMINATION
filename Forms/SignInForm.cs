@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace InventoryOOP
 {
-    public class SignInForm : Form
+    public partial class SignInForm : Form
     {
         private readonly InventoryDb db = new InventoryDb();
         private bool isDbConnected = false;
@@ -31,151 +31,11 @@ namespace InventoryOOP
             }
         };
 
-        private Label lblTitle;
-        private Label lblSubtitle;
-        private Label lblUsername;
-        private TextBox txtUsername;
-        private Label lblPassword;
-        private TextBox txtPassword;
-        private CheckBox chkShowPassword;
-        private Button btnSignIn;
-        private Button btnGoSignUp;
-        private Label lblStatus;
-
         public User AuthenticatedUser { get; private set; }
 
         public SignInForm()
         {
             InitializeComponent();
-        }
-
-        private void InitializeComponent()
-        {
-            this.Text = "Inventory Manager — Sign In";
-            this.Size = new Size(460, 386);
-            this.StartPosition = FormStartPosition.CenterScreen;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
-            this.MaximizeBox = false;
-            this.BackColor = Color.FromArgb(245, 247, 250);
-            this.Font = new Font("Segoe UI", 9.5F);
-
-            var card = new Panel
-            {
-                Location = new Point(24, 20),
-                Size = new Size(396, 308),
-                BackColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle
-            };
-
-            lblTitle = new Label
-            {
-                Text = "Sign In",
-                Font = new Font("Segoe UI", 16F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(24, 49, 83),
-                Location = new Point(24, 18),
-                AutoSize = true
-            };
-
-            lblSubtitle = new Label
-            {
-                Text = "Smart Inventory Management System (OOP & MSSQL)",
-                Font = new Font("Segoe UI", 8.8F),
-                ForeColor = Color.DimGray,
-                Location = new Point(26, 50),
-                AutoSize = true,
-                UseMnemonic = false
-            };
-
-            lblUsername = new Label
-            {
-                Text = "Username",
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Location = new Point(26, 86),
-                AutoSize = true
-            };
-
-            txtUsername = new TextBox
-            {
-                Location = new Point(26, 108),
-                Size = new Size(342, 26),
-                Font = new Font("Segoe UI", 10F)
-            };
-
-            lblPassword = new Label
-            {
-                Text = "Password",
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Location = new Point(26, 144),
-                AutoSize = true
-            };
-
-            txtPassword = new TextBox
-            {
-                Location = new Point(26, 166),
-                Size = new Size(342, 26),
-                Font = new Font("Segoe UI", 10F),
-                UseSystemPasswordChar = true
-            };
-
-            chkShowPassword = new CheckBox
-            {
-                Text = "Show password",
-                Location = new Point(26, 198),
-                AutoSize = true,
-                ForeColor = Color.FromArgb(64, 64, 64)
-            };
-            chkShowPassword.CheckedChanged += (s, e) =>
-            {
-                txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
-            };
-
-            btnSignIn = new Button
-            {
-                Text = "Sign In",
-                Location = new Point(26, 232),
-                Size = new Size(164, 34),
-                BackColor = Color.FromArgb(24, 90, 157),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            btnSignIn.FlatAppearance.BorderSize = 0;
-            btnSignIn.Click += BtnSignIn_Click;
-
-            btnGoSignUp = new Button
-            {
-                Text = "Create Account",
-                Location = new Point(204, 232),
-                Size = new Size(164, 34),
-                BackColor = Color.FromArgb(236, 240, 245),
-                ForeColor = Color.FromArgb(24, 49, 83),
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            btnGoSignUp.FlatAppearance.BorderColor = Color.FromArgb(200, 210, 220);
-            btnGoSignUp.Click += BtnGoSignUp_Click;
-
-            lblStatus = new Label
-            {
-                Text = "Checking SQL Server connection...",
-                Font = new Font("Segoe UI", 8.2F, FontStyle.Italic),
-                ForeColor = Color.SteelBlue,
-                Location = new Point(26, 278),
-                Size = new Size(342, 18)
-            };
-
-            card.Controls.AddRange(new Control[]
-            {
-                lblTitle, lblSubtitle, lblUsername, txtUsername,
-                lblPassword, txtPassword, chkShowPassword,
-                btnSignIn, btnGoSignUp, lblStatus
-            });
-
-            this.Controls.Add(card);
-            this.AcceptButton = btnSignIn;
-            this.Load += SignInForm_Load;
         }
 
         private void SignInForm_Load(object sender, EventArgs e)
@@ -191,6 +51,11 @@ namespace InventoryOOP
                 lblStatus.Text = "SQL Offline: Running in Demo In-Memory Auth Mode";
                 lblStatus.ForeColor = Color.DarkOrange;
             }
+        }
+
+        private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
+        {
+            txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
         }
 
         private void BtnSignIn_Click(object sender, EventArgs e)

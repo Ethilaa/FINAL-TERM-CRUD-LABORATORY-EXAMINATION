@@ -61,8 +61,10 @@ InventoryOOP Assignment/
 │   ├── InventoryForm.cs                    # Main CRUD & DataGridView form + Logout button
 │   ├── InventoryForm.Designer.cs
 │   ├── InventoryForm.resx
-│   ├── SignInForm.cs                       # Sign-In UI
-│   └── SignUpForm.cs                       # Sign-Up UI
+│   ├── SignInForm.cs                       # Sign-In UI logic
+│   ├── SignInForm.Designer.cs              # Sign-In Designer layout
+│   ├── SignUpForm.cs                       # Sign-Up UI logic
+│   └── SignUpForm.Designer.cs              # Sign-Up Designer layout
 ├── Models/
 │   ├── Product.cs, GeneralProduct.cs, PerishableProduct.cs
 │   ├── Inventory.cs                        # BindingList<Product> collection
