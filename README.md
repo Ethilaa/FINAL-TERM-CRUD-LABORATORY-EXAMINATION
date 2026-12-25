@@ -1,4 +1,4 @@
-# 📦 Smart Inventory Management System (OOP, Auth & SQL Server CRUD)
+# 📦 Smart Inventory Management System (OOP2, Auth & SQL Server CRUD)
 
 **Student:** Torsa Tabassum Ethila (`22-48324-3`) | **Section:** P | **Course:** CSC 2210 – Object-Oriented Programming 2 (C#)
 
@@ -8,7 +8,7 @@ A desktop **Inventory Management System** built with **C# Windows Forms (.NET 8.
 
 ## 🔐 Authentication & Default Credentials
 
-- **Database:** `InventoryOOP_AssignmentDB` (separate from the original `InventoryDB` so existing data is untouched).
+- **Database:** `InventoryOOP2_AssignmentDB` (separate from the original `InventoryDB` so existing data is untouched).
 - **Password Hashing:** 16-byte cryptographic random salt (`RandomNumberGenerator`) + `SHA256`, stored as `Base64(salt):Base64(hash)` and verified in constant time (`CryptographicOperations.FixedTimeEquals`).
 - New accounts can be registered via **Create Account** on the Sign-In form.
 
@@ -39,7 +39,7 @@ A desktop **Inventory Management System** built with **C# Windows Forms (.NET 8.
 
 ---
 
-## 🗄️ Database Schema (`InventoryOOP_AssignmentDB`)
+## 🗄️ Database Schema (`InventoryOOP2_AssignmentDB`)
 
 Defined in [`schema.sql`](schema.sql) and [`database.sql`](database.sql):
 - **`Products`:** `Id` (PK), `Name`, `Price` (`CHECK > 0`), `Quantity` (`CHECK >= 0`), `Type`, `ExpiryDate`, `StockStatus`
@@ -50,13 +50,13 @@ Defined in [`schema.sql`](schema.sql) and [`database.sql`](database.sql):
 ## 📂 Project Structure
 
 ```
-InventoryOOP Assignment/
+InventoryOOP2 Assignment/
 ├── Program.cs                              # Entry point (Sign-In -> InventoryForm -> Logout loop)
 ├── schema.sql                              # MSSQL schema & initial seed script
-├── App.config                              # SQL Server connection string (InventoryOOP_AssignmentDB)
-├── InventoryOOP.csproj / .sln              # .NET 8.0 WinForms project files
+├── App.config                              # SQL Server connection string (InventoryOOP2_AssignmentDB)
+├── InventoryOOP2.csproj / .sln              # .NET 8.0 WinForms project files
 ├── README.md                               # Project documentation
-├── InventoryOOP Report.pdf                 # Completed AIUB CO3 Report (HD PDF)
+├── InventoryOOP2 Report.pdf                 # Completed AIUB CO3 Report (HD PDF)
 ├── Forms/
 │   ├── InventoryForm.cs                    # Main CRUD & DataGridView form + Logout button
 │   ├── InventoryForm.Designer.cs

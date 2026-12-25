@@ -1,4 +1,4 @@
-namespace InventoryOOP
+namespace InventoryOOP2
 {
     partial class SignInForm
     {
@@ -83,7 +83,7 @@ namespace InventoryOOP
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new System.Drawing.Size(290, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Smart Inventory Management System (OOP & MSSQL)";
+            lblSubtitle.Text = "Smart Inventory Management System (OOP2 & MSSQL)";
             lblSubtitle.UseMnemonic = false;
 
             // 

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace InventoryOOP
+namespace InventoryOOP2
 {
     public partial class SignInForm : Form
     {
@@ -43,7 +43,7 @@ namespace InventoryOOP
             isDbConnected = db.EnsureDatabaseAndTable(out string msg);
             if (isDbConnected)
             {
-                lblStatus.Text = $"SQL Connected: {db.ActiveServerName} (InventoryOOP_AssignmentDB)";
+                lblStatus.Text = $"SQL Connected: {db.ActiveServerName} (InventoryOOP2_AssignmentDB)";
                 lblStatus.ForeColor = Color.FromArgb(22, 128, 61);
             }
             else

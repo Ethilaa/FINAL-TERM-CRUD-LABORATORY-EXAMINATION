@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace InventoryOOP
+namespace InventoryOOP2
 {
     static class Program
     {
@@ -43,7 +43,7 @@ namespace InventoryOOP
                 using (var signUp = new SignUpForm())
                 {
                     signUp.Show();
-                    signUp.SetDemoFields("Torsa Tabassum Ethila", "ethila_oop", "Staff", "Ethila@2026");
+                    signUp.SetDemoFields("Torsa Tabassum Ethila", "ethila_oop2", "Staff", "Ethila@2026");
                     Thread.Sleep(250);
                     signUp.CaptureToBitmap(Path.Combine(outDir, "02_signup_screen.png"));
                     signUp.CaptureToBitmap(Path.Combine(rootScreenshots, "02_signup_screen.png"));

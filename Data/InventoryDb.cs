@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 
-namespace InventoryOOP
+namespace InventoryOOP2
 {
     public class InventoryDb
     {
@@ -44,7 +44,7 @@ namespace InventoryOOP
 
             foreach (var s in commonServers)
             {
-                string connStr = $"Server={s};Database=InventoryOOP_AssignmentDB;Integrated Security=True;TrustServerCertificate=True;Connection Timeout=3;";
+                string connStr = $"Server={s};Database=InventoryOOP2_AssignmentDB;Integrated Security=True;TrustServerCertificate=True;Connection Timeout=3;";
                 if (!candidates.Contains(connStr))
                 {
                     candidates.Add(connStr);
@@ -65,7 +65,7 @@ namespace InventoryOOP
 
                         EnsureTableAndSeed(conn);
 
-                        message = $"Connected to SQL Server: {ActiveServerName} (Database: InventoryOOP_AssignmentDB)";
+                        message = $"Connected to SQL Server: {ActiveServerName} (Database: InventoryOOP2_AssignmentDB)";
                         return true;
                     }
                 }
@@ -73,8 +73,8 @@ namespace InventoryOOP
                 {
                     lastError = sex.Message;
 
-                    // If error is 4060: Cannot open database "InventoryOOP_AssignmentDB".
-                    // The server is alive, but InventoryOOP_AssignmentDB is not yet created. Let's create it via master!
+                    // If error is 4060: Cannot open database "InventoryOOP2_AssignmentDB".
+                    // The server is alive, but InventoryOOP2_AssignmentDB is not yet created. Let's create it via master!
                     if (sex.Number == 4060)
                     {
                         try
@@ -88,13 +88,13 @@ namespace InventoryOOP
                             using (var masterConn = new SqlConnection(builder.ConnectionString))
                             {
                                 masterConn.Open();
-                                using (var cmd = new SqlCommand("IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryOOP_AssignmentDB') CREATE DATABASE InventoryOOP_AssignmentDB;", masterConn))
+                                using (var cmd = new SqlCommand("IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryOOP2_AssignmentDB') CREATE DATABASE InventoryOOP2_AssignmentDB;", masterConn))
                                 {
                                     cmd.ExecuteNonQuery();
                                 }
                             }
 
-                            // Now reconnect to the newly created InventoryOOP_AssignmentDB
+                            // Now reconnect to the newly created InventoryOOP2_AssignmentDB
                             using (var conn = new SqlConnection(candidate))
                             {
                                 conn.Open();
@@ -103,7 +103,7 @@ namespace InventoryOOP
 
                                 EnsureTableAndSeed(conn);
 
-                                message = $"Connected to SQL Server: {ActiveServerName} (Database: InventoryOOP_AssignmentDB created automatically)";
+                                message = $"Connected to SQL Server: {ActiveServerName} (Database: InventoryOOP2_AssignmentDB created automatically)";
                                 return true;
                             }
                         }

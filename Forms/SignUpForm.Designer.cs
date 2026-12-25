@@ -1,4 +1,4 @@
-namespace InventoryOOP
+namespace InventoryOOP2
 {
     partial class SignUpForm
     {

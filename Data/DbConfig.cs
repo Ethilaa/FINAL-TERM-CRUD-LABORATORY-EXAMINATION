@@ -3,12 +3,12 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 
-namespace InventoryOOP
+namespace InventoryOOP2
 {
     public static class DbConfig
     {
         // Default Connection String (LocalDB, SQL Express, or Localhost can be configured)
-        public static string ConnectionString { get; set; } = @"Server=(localdb)\MSSQLLocalDB;Database=InventoryOOP_AssignmentDB;Integrated Security=True;TrustServerCertificate=True;";
+        public static string ConnectionString { get; set; } = @"Server=(localdb)\MSSQLLocalDB;Database=InventoryOOP2_AssignmentDB;Integrated Security=True;TrustServerCertificate=True;";
 
         static DbConfig()
         {
@@ -23,7 +23,7 @@ namespace InventoryOOP
                 string[] possibleConfigPaths = new[]
                 {
                     Path.Combine(baseDir, "App.config"),
-                    Path.Combine(baseDir, "InventoryOOP.dll.config"),
+                    Path.Combine(baseDir, "InventoryOOP2.dll.config"),
                     Path.Combine(baseDir, "..", "..", "..", "App.config")
                 };
 

@@ -1,6 +1,6 @@
 using System;
 
-namespace InventoryOOP
+namespace InventoryOOP2
 {
     /// <summary>
     /// Represents an authenticated application user stored in the Users table.

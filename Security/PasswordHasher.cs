@@ -2,7 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace InventoryOOP
+namespace InventoryOOP2
 {
     /// <summary>
     /// Provides salted SHA-256 password hashing and constant-time verification.

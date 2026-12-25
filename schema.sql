@@ -1,18 +1,18 @@
 -- ============================================================================
--- Database Schema: Inventory Management System (InventoryOOP)
+-- Database Schema: Inventory Management System (InventoryOOP2)
 -- Course: CSC 2210 - Object Oriented Programming 2
 -- Platform: Microsoft SQL Server / LocalDB / SQL Server Express
 -- ============================================================================
 
 -- 1. Database Creation
-IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryOOP_AssignmentDB')
+IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'InventoryOOP2_AssignmentDB')
 BEGIN
-    CREATE DATABASE InventoryOOP_AssignmentDB;
-    PRINT 'Database [InventoryOOP_AssignmentDB] created successfully.';
+    CREATE DATABASE InventoryOOP2_AssignmentDB;
+    PRINT 'Database [InventoryOOP2_AssignmentDB] created successfully.';
 END
 GO
 
-USE InventoryOOP_AssignmentDB;
+USE InventoryOOP2_AssignmentDB;
 GO
 
 -- 2. Products Table Definition
